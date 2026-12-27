@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Диалоги</title>
+<link rel="stylesheet" href="panel.css">
+<main>
+<header>ДИАЛОГИ <small>ДЛЯ AVITO</small></header>
+<label>Режим работы
+<select id="provider">
+<option value="auto">Авито · помощник в чате</option>
+<option value="browser">ChatGPT · вручную</option>
+<option value="local">Ollama · на компьютере</option>
+</select></label>
+<p id="info"></p>
+<section id="ollama" hidden>
+<label>Модель на компьютере<select id="model"></select></label>
+<button id="refresh">Обновить модели</button>
+<p id="localStatus" role="status"></p>
+</section>
+<section id="automatic" hidden>
+<label>Где работать
+<select id="scope">
+<option id="oneMode" value="one">Открытый диалог</option>
+<option id="inboxMode" value="inbox">Входящие · список сообщений</option>
+</select></label>
+<p id="scopeInfo" hidden>Откройте список сообщений. Вкладки чатов откроются в фоне и могут стать прочитанными. Первые найденные чаты — только черновики. При включённом ИИ переписка каждого чата передаётся в ChatGPT.</p>
+<label>Для новых входящих
+<select id="delivery">
+<option value="draft">Только черновик</option>
+<option id="rulesMode" value="rules" disabled>Автоотправка шаблонов</option>
+<option id="allMode" value="all" disabled>Шаблоны и ИИ · все входящие</option>
+</select></label>
+<p id="allInfo" hidden>После запуска откроются «Сообщения» Avito. Новые входящие могут получить ответ без проверки. Уже накопившиеся сообщения останутся черновиками.</p>
+<label class="check"><input type="checkbox" id="ai" checked>ChatGPT, если нет шаблона</label>
+<label class="check"><input type="checkbox" id="notify">Уведомления Chrome</label>
+<label class="check"><input type="checkbox" id="remote">Команды Codex с телефона</label>
+<p id="remoteInfo" hidden>Только черновики. Держите панель открытой. В Remote на телефоне выберите этот компьютер и проект Avito_ext.</p>
+<p id="accessInfo" role="status">Проверяю доступ…</p>
+<button id="allowAccess" hidden>Разрешить доступ</button>
+<button id="toggle" disabled>Подготовить ответ и следить за чатом</button>
+<div id="queue" hidden>
+<p id="counts" role="status"></p>
+<label>Покупатель
+<select id="buyers" disabled></select></label>
+<p id="preview"></p>
+<button id="visit" disabled>Открыть переписку</button>
+</div>
+<p id="progress" role="status"></p>
+<p id="listing" hidden></p>
+<details id="cardInfo" hidden><summary>Что прочитано в объявлении</summary>
+<pre id="cardText" style="white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 system-ui"></pre>
+</details>
+<label>Черновик ответа
+<textarea id="draft" rows="5" placeholder="Ответ появится здесь" disabled></textarea></label>
+<button id="suggest" hidden>Предложить ответ всё равно</button>
+<button id="sendAvito" disabled>Отправить в Avito</button>
+<button id="insert" disabled>Вставить в Avito без отправки</button>
+<label class="check"><input type="checkbox" id="learn">Собирать вопросы для автоответов</label>
+<details id="suggestions">
+<summary>Предложения из переписок · <span id="candidateCount">0</span></summary>
+<p>Вопросы и примеры ответов сохраняются в этом браузере. Сначала показаны вопросы из нескольких чатов. Проверьте, подходит ли ответ для всех ваших товаров.</p>
+<button id="collectNow">Разобрать открытый диалог Avito</button>
+<button id="fromDraft">Взять вопрос и текущий черновик</button>
+<select id="candidates" aria-label="Накопленные вопросы"></select>
+<label>Вопросы, по одному на строку<textarea id="questionsEdit" rows="3"></textarea></label>
+<select id="examples" aria-label="Примеры ваших ответов" hidden></select>
+<label>Ответ<textarea id="answerEdit" rows="4" placeholder="Напишите универсальный ответ"></textarea></label>
+<button id="fillSuggestion" class="fillAvito">Заполнить в Avito ↗</button>
+<p id="suggestionTransfer" role="status">Откроется форма Avito. Сохранение вручную.</p>
+<button id="approveRule">Добавить в «Мои автоответы»</button>
+<button id="ignoreQuestion">Больше не предлагать</button>
+<p id="learningStatus" role="status"></p>
+<button id="clearQuestions">Очистить историю предложений</button>
+</details>
+<details><summary>Мои автоответы</summary>
+<a href="https://www.avito.ru/profile/chatbot-settings/replies?source=automation-settings" target="_blank" rel="noopener">Открыть настройки Avito ↗</a>
+<p id="transferCount" role="status"></p>
+<p>По одному варианту вопроса на строку. Сравниваем всю реплику без приветствия и знаков препинания. Не дублируйте активные правила Avito.</p>
+<select id="rules" aria-label="Шаблоны"><option value="">Новый шаблон</option></select>
+<textarea id="triggers" rows="3" placeholder="Есть доставка?&#10;Отправляете доставкой?"></textarea>
+<textarea id="reply" rows="3" placeholder="Ваш готовый ответ"></textarea>
+<button id="fillRule" class="fillAvito">Заполнить в Avito ↗</button>
+<p id="ruleTransfer" role="status">Откроется форма Avito. Сохранение вручную.</p>
+<button id="saveRule">Сохранить шаблон</button>
+<button id="useRule">В черновик</button>
+<label class="check"><input type="checkbox" id="manualRule">Только по выбору вручную</label>
+<button id="deleteRule" hidden>Удалить шаблон</button>
+<button id="exportRules">Скачать мои шаблоны для переноса</button>
+<details><summary>Загрузить шаблоны из файла</summary>
+<label>Файл шаблонов (.json)<input type="file" id="importRules" accept=".json"></label></details>
+<p id="ruleStatus" role="status"></p>
+</details>
+<details><summary>Распознанная переписка</summary>
+<textarea id="source" rows="8" readonly aria-label="Контекст диалога"></textarea></details>
+</section>
+<div id="manual">
+<h2>Переписка</h2>
+<a href="https://www.avito.ru/profile/messenger" target="_blank" rel="noopener">Открыть сообщения Avito</a>
+<button id="read">Загрузить из Avito</button>
+<button id="grant" hidden>Разрешить доступ к Avito</button>
+<p id="hint" role="status"></p>
+<textarea id="chat" rows="8" maxlength="16000" aria-label="Переписка" placeholder="Выделите сообщения на Avito или вставьте текст сюда."></textarea>
+<select id="mode" aria-label="Задача">
+<option>Подготовить ответ</option>
+<option>Разобрать диалог</option>
+<option>Ответить на мой вопрос</option>
+</select>
+<textarea id="question" rows="3" maxlength="2000" aria-label="Вопрос или условия" placeholder="Ваш вопрос или условия, например «Скидка до 5%»"></textarea>
+<p>Проверьте авторство реплик и удалите личные данные.</p>
+<button id="run">Подготовить</button>
+<p id="status" role="status"></p>
+<a id="open" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Открыть ChatGPT ↗</a>
+<div id="output">
+<label>Результат
+<textarea id="result" rows="6" placeholder="Проверьте и отредактируйте ответ"></textarea></label>
+<button id="copy">Скопировать результат</button>
+</div>
+</div>
+</main>
+<script src="listing.js"></script>
+<script src="auto.js"></script>
+<script src="panel.js"></script>
+<script src="inbox.js"></script>
+<script src="access.js"></script>
+<script src="learning.js"></script>
+<script src="transfer.js"></script>
+</html>

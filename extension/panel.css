@@ -1,0 +1,38 @@
+body { margin: 0; background: #f4f6fb; color: #172449; font: 14px/1.5 system-ui; }
+main { max-width: 520px; padding: 18px; margin: auto; }
+header { font-size: 21px; font-weight: 850; letter-spacing: 1px; margin-bottom: 20px; }
+small { color: #146854; background: #cef5e5; border-radius: 20px; padding: 5px 10px; font-size: 10px; vertical-align: middle; }
+label, h2 { font-size: 15px; font-weight: 650; }
+h2 { margin: 18px 0 0; }
+input, textarea, select, button { display: block; box-sizing: border-box; width: 100%; margin-top: 9px; font: 14px/1.45 system-ui; padding: 11px; border: 1px solid #ccd4e5; border-radius: 11px; color: inherit; background: white; }
+textarea { resize: vertical; }
+button { cursor: pointer; color: #284ab7; font-weight: 650; }
+#run { background: #284ab7; color: white; }
+button:hover { filter: brightness(.94); }
+button:disabled { opacity: .6; cursor: wait; }
+p { font-size: 13px; color: #52617a; }
+#status { color: #804511; font-weight: 600; }
+[hidden] { display: none !important; }
+section { background: white; border: 1px solid #dce3f2; padding: 12px; border-radius: 14px; }
+.line { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+#edit, #cancel { width: auto; white-space: nowrap; padding: 6px; font-size: 12px; }
+#edit { margin: 0; border: 0; background: #edf2ff; }
+#connection { font-size: 13px; }
+#connection.ok { color: #146854; }
+form { margin-top: 10px; }
+#save { background: #284ab7; color: white; }
+#toggle { background: #284ab7; color: white; }
+#toggle.running { background: #126653; }
+#progress { color: #173a72; font-weight: 600; }
+details { margin-top: 16px; }
+summary { cursor: pointer; }
+.check { display:flex; align-items:center; gap:8px; margin:12px 0; font-size:13px; }
+.check input { width:17px; height:17px; margin:0; }
+#sendAvito { color:white; background:#126653; }
+#draft { background:#f7fbff; }
+#ruleStatus { color:#126653; }
+#queue { margin-top:12px; padding:10px; background:#eef4ff; border-radius:12px; }
+#preview { white-space:pre-line; overflow-wrap:anywhere; }
+#counts { color:#284ab7; margin:0 0 8px; font-weight:600; }
+.fillAvito { color: white; background: #284ab7; }
+.fillAvito + p { margin: 6px 0 12px; color: #23447b; }
