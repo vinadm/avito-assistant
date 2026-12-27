@@ -1,0 +1,11 @@
+.env*
+*.log
+node_modules/
+*.zip
+*.pem
+*.crx
+local/
+*.pdf
+extension/local-replies.json
+.vscode/
+.idea/
