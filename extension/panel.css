@@ -36,3 +36,6 @@ summary { cursor: pointer; }
 #counts { color:#284ab7; margin:0 0 8px; font-weight:600; }
 .fillAvito { color: white; background: #284ab7; }
 .fillAvito + p { margin: 6px 0 12px; color: #23447b; }
+#dictate[aria-pressed="true"] { background: #a32637; color: white; }
+#voiceInfo { margin: 6px 0 12px; overflow-wrap: anywhere; }
+#voiceWindows { margin: 0 0 12px; }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Диалоги • Помощник для Avito",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "optional_permissions": ["notifications"],
   "optional_host_permissions": ["https://www.avito.ru/*", "https://avito.ru/*", "https://chatgpt.com/*"],
   "minimum_chrome_version": "116",

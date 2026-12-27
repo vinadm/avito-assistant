@@ -52,6 +52,9 @@
 </details>
 <label>Черновик ответа
 <textarea id="draft" rows="5" placeholder="Ответ появится здесь" disabled></textarea></label>
+<button id="dictate" type="button" aria-pressed="false">🎙 Надиктовать ответ</button>
+<p id="voiceInfo" role="status">Диктовка на русском. Браузер может передавать звук своему сервису распознавания. Выделите текст, чтобы заменить его.</p>
+<p id="voiceWindows">Для диктовки Windows поставьте курсор в черновик, выберите <strong>РУС</strong> через <strong>Win + Пробел</strong> и нажмите <strong>Win + H</strong>.</p>
 <button id="suggest" hidden>Предложить ответ всё равно</button>
 <button id="sendAvito" disabled>Отправить в Avito</button>
 <button id="insert" disabled>Вставить в Avito без отправки</button>
@@ -124,4 +127,5 @@
 <script src="access.js"></script>
 <script src="learning.js"></script>
 <script src="transfer.js"></script>
+<script src="voice.js"></script>
 </html>

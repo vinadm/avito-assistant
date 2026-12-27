@@ -140,6 +140,7 @@ let workspace;
 let current;
 const cache = new Map();
 function renderDraft(snapshot, reply = '') {
+  if (typeof cancelVoice === 'function') cancelVoice();
   ui('suggest').hidden = true;
   current = snapshot;
   ui('listing').hidden = !snapshot;
@@ -416,7 +417,7 @@ function clickAvito(path, text) {
 const attempted = new Set();
 let busy = false;
 function buttons() {
-  const disabled = busy || !current || !ui('draft').value.trim() || attempted.has(current.key);
+  const disabled = (typeof voiceSession !== 'undefined' && voiceSession) || busy || !current || !ui('draft').value.trim() || attempted.has(current.key);
   ui('sendAvito').disabled = disabled;
   ui('insert').disabled = disabled;
 }
