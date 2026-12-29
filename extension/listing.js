@@ -17,7 +17,8 @@ function readListing(expectedId) {
     return '';
   }
   const title = field(['[data-marker="item-view/title-info"] h1', 'h1[itemprop="name"]', 'main h1', 'h1'], 240);
-  const description = field(['[data-marker="item-view/item-description"]', '[itemprop="description"]', '[class*="style-item-description"]'], 5000);
+  const description = field(['[data-marker="item-view/item-description"]', '[data-marker="item-view/description"]',
+    'main [itemprop="description"]', '[class*="style-item-description"]', '[itemprop="description"]'], 5000);
   const parameters = field(['[data-marker="item-view/item-params"]', '[data-marker="item-view/params"]', '[class*="params-paramsList"]'], 2500);
   const price = field(['[data-marker="item-view/item-price"]', '[data-marker="item-view/price"]', '[itemprop="price"]'], 80);
   if (!title || !(description || parameters) || /объявление (удалено|недоступно)|доступ ограничен/i.test(title)) return null;
@@ -34,6 +35,7 @@ async function loadListing(link) {
   const id = new URL(link).pathname.match(/(?:_|\/items\/)(\d{6,})\/?$/)?.[1];
   if (!id) return null;
   let tab;
+  let partial = null;
   try {
     tab = await chrome.tabs.create({ url: link, active: false });
     for (let i = 0; i < 16; i++) {
@@ -41,8 +43,10 @@ async function loadListing(link) {
       const state = await chrome.tabs.get(tab.id);
       if (state.status !== 'complete') continue;
       const card = await inject(tab.id, readListing, id);
-      if (card) return card;
+      if (card?.description) return card;
+      partial = card;
     }
+    return partial;
   } catch {
     return null;
   } finally {

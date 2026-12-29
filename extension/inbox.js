@@ -227,7 +227,7 @@ async function prepareInbox(active, task) {
   list.disabled = false;
   if (list.value === item.path) selectBuyer();
   notifyUser(record.text ? 'Новый черновик во входящих.' : 'Проверьте входящий диалог.');
-  if (automatic && (template || item.card) && record.text && !busy && !old?.edited) await deliver(true, true, record);
+  if (automatic && (template || item.card?.description) && record.text && !busy && !old?.edited) await deliver(true, true, record);
 }
 
 const inboxUrl = 'https://www.avito.ru/profile/messenger';

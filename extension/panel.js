@@ -74,22 +74,24 @@ function readChat(automatic = false, includeLink = false) {
     const price = /\s*[·•|]\s*\d[\d\s.,]*₽.*$/;
     const candidates = [
       '[data-marker*="item-title"], [data-marker*="item/title"], [data-marker*="itemTitle"], [data-marker*="listing-title"], [class*="itemTitle" i], [class*="item-title" i]',
-      '[class*="header" i] a[href*="_"], [data-marker*="header"] a[href*="_"]',
+      '[class*="header" i] a[href], [data-marker*="header"] a[href]',
       '[class*="header" i], [data-marker*="header"], [class*="item-info" i], a[href*="_"]',
       'div, span, p'
     ];
-    for (const [index, selector] of candidates.entries()) {
+    for (const index of [2, 3, 0, 1]) {
+      const selector = candidates[index];
       const titles = new Set();
       for (const node of document.querySelectorAll(selector)) {
         if (index === 3 && (node.childElementCount > 4 || !node.textContent?.includes('₽') || node.textContent.length > 280)) continue;
         if (!node.getClientRects().length || !node.closest ||
             node.closest('aside, nav, [role="log"], [data-message-id], [data-marker="message"], [data-marker="message/text"], [data-marker="channel-item"], a[href*="/messenger/channel/"]')) continue;
+        if (index === 1 && !/(_|\/items\/)\d{6,}\/?([?#]|$)/.test(node.href || '')) continue;
         const lines = (node.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
         for (const line of lines) {
           if (index >= 2 && !price.test(line)) continue;
           if (index < 2 && lines.length > 1 && !price.test(line) && line !== lines[0]) continue;
           const title = line.replace(price, '').replace(/\s+/g, ' ').trim();
-          if (title.length < 3 || title.length > 240 || /₽|^объявление удалено$/i.test(title)) continue;
+          if (title.length < 3 || title.length > 240 || /₽|^(объявление удалено|карьера в авито|мои объявления|помощь)$/i.test(title)) continue;
           titles.add(title);
         }
       }
@@ -110,7 +112,9 @@ function readChat(automatic = false, includeLink = false) {
       if (!id) continue;
       const header = a.closest('[class*="header" i], [data-marker*="header"], header, [data-marker*="item-title"], [class*="itemTitle" i]');
       const label = (a.innerText || a.title || '').replace(/\s+/g, ' ').trim();
-      const exact = title && (label === title || label.startsWith(title + ' ·'));
+      const exact = title && (label === title || label.startsWith(title + ' ·') ||
+        (!label && a.parentElement?.innerText?.includes(title)));
+      if (title && label && !exact && !label.includes(title)) continue;
       if (!header && !exact) continue;
       if (exact) matched.set(id, url.origin + url.pathname);
       links.set(id, url.origin + url.pathname);
@@ -133,18 +137,40 @@ function readChat(automatic = false, includeLink = false) {
     '[class*="message-text-"], [class*="messageText-"], [class*="MessageText-"]',
     '[role="log"] > *'
   ];
-  for (const selector of selectors) {
+  // Avito may render adjacent turns using different markup. Keep one text node per row.
+  const combined = selectors.slice(0, 3).join(', ');
+  for (const selector of [combined, ...selectors]) {
     let last;
     const ids = [];
     const turns = [];
-    const messages = Array.from(document.querySelectorAll(selector))
+    const nodes = Array.from(document.querySelectorAll(selector))
       .filter(m => !m.parentElement?.closest(selector) && m.getClientRects().length)
+      .filter(m => !m.closest?.('nav, aside, [data-marker="channel-item"], [data-marker*="quick-repl"], [data-marker*="suggestion"]'))
+      .flatMap(m => {
+        if (selector !== combined || !m.matches?.(selectors[1])) return [m];
+        const parts = Array.from(m.querySelectorAll(selectors[0]));
+        return parts.length ? parts.filter(p => !p.parentElement?.closest(selectors[0]) && p.getClientRects().length) :
+          [m.querySelector(selectors[2]) || m];
+      });
+    if (selector === combined && nodes.length) {
+      const log = nodes[0].closest?.('[role="log"]');
+      if (log?.children && nodes.every(n => log.contains(n))) {
+        for (const child of log.children) {
+          if (!child.getClientRects().length || child.querySelector(combined) || child.matches(combined)) continue;
+          if (/\b\d{1,2}:\d{2}\b/.test(child.innerText) && !child.matches('button, [role="button"]')) nodes.push(child);
+        }
+      }
+    }
+    if (automatic && nodes.every(n => n.getBoundingClientRect)) {
+      nodes.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    }
+    const messages = nodes
       .map(m => {
         const text = m.innerText?.trim();
         if (!automatic || !text) return text;
         const clean = text.split('\n').filter(line => !/^(?:\d{1,2}:\d{2}|Прочитано|Доставлено)$/.test(line.trim())).join('\n').trim();
         if (!clean) return '';
-        const row = m.closest('[data-message-id], [data-marker="message"]') || m;
+        const row = m.closest('[data-message-id]') || m.closest('[data-marker="message"], [data-marker="messenger/message"]') || m;
         const attr = [row.className, row.getAttribute('data-marker'), row.getAttribute('aria-label')].join(' ');
         let author = /outgoing|outbound|from-me|исходящ/i.test(attr) ? 'Я' :
           /incoming|inbound|входящ/i.test(attr) ? 'Собеседник' : 'Автор неизвестен';
@@ -162,7 +188,8 @@ function readChat(automatic = false, includeLink = false) {
               .sort((a, b) => b.width - a.width)[0];
             if (body) rect = body;
           }
-          for (let box = row; box && box !== document.body; box = box.parentElement) {
+          const log = row.closest?.('[role="log"]');
+          for (let box = log || row; box && box !== document.body; box = box.parentElement) {
             const bounds = box.getBoundingClientRect();
             if (bounds.width < 280 || rect.width > bounds.width * 0.8) continue;
             const left = rect.left - bounds.left;

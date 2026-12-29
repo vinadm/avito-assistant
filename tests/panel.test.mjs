@@ -594,3 +594,45 @@ test('temporary product tab is closed only while inactive and still on the same 
   assert.deepEqual(removed, [33]);
   assert.equal(await context.loadListing('https://example.org/product_1234567'), null);
 });
+test('priced listing beats the careers link and visually latest incoming turn wins across markup', () => {
+  const { context, fields } = panel();
+  context.URL = URL;
+  context.location = new URL('https://www.avito.ru/profile/messenger/channel/test');
+  context.window = { getSelection: () => '' };
+  const node = innerText => ({ innerText, closest: () => null, getClientRects: () => [1], getAttribute: () => '' });
+  const career = { ...node('Карьера в Авито'), href: 'https://www.avito.ru/company/career_test' };
+  const product = { ...node('Планшет A1709 · 8 500 ₽'), href: 'https://www.avito.ru/test/tablet_12345678' };
+  const turn = (text, className, top) => ({ ...node(text), className, getBoundingClientRect: () => ({ top }) });
+  const mine = turn('Хорошо', 'outgoing', 410);
+  const buyer = turn('Заберу 31-го, спасибо\n16:27', 'incoming', 540);
+  context.document.querySelectorAll = s => {
+    if (s.includes('message/text')) return s.includes('data-message-id') ? [buyer, mine] : [mine];
+    if (s.includes('item-info')) return [product];
+    if (s.includes('header')) return [career];
+    return s.startsWith('a[href') ? [career, product] : [];
+  };
+  const item = context.readChat(true);
+  assert.equal(item.listing, 'Планшет A1709');
+  assert.equal(item.link, product.href);
+  assert.equal(item.outgoing, false);
+  assert.equal(item.last.text, 'Заберу 31-го, спасибо');
+  context.renderDraft(item);
+  assert.equal(fields.lastTurn.textContent, 'Собеседник: Заберу 31-го, спасибо');
+  const prompt = context.makePrompt(item.chat, true, item.listing, { description: 'Пятно на дисплее' }, item.last);
+  assert.match(prompt, /Пятно на дисплее/);
+  assert.match(prompt, /"last":\{"author":"Собеседник","text":"Заберу 31-го, спасибо"/);
+  assert.doesNotMatch(prompt, /Карьера/);
+});
+
+test('listing waits for description when parameters appear first', async () => {
+  const { context } = panel();
+  context.URL = URL;
+  context.setTimeout = cb => cb();
+  const tab = { id: 1, active: true, status: 'complete' };
+  let count = 0;
+  context.chrome = { tabs: { create: async () => tab, get: async () => tab },
+    scripting: { executeScript: async () => [{ result: { title: 'Планшет', parameters: '64 ГБ',
+      description: ++count === 1 ? '' : 'Дефект экрана' } }] } };
+  assert.equal((await context.loadListing('https://www.avito.ru/test/tablet_12345678')).description, 'Дефект экрана');
+  assert.equal(count, 2);
+});
