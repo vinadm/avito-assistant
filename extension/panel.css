@@ -39,3 +39,17 @@ summary { cursor: pointer; }
 #dictate[aria-pressed="true"] { background: #a32637; color: white; }
 #voiceInfo { margin: 6px 0 12px; overflow-wrap: anywhere; }
 #voiceWindows { margin: 0 0 12px; }
+.support { margin-top: 22px; text-align: center; }
+.support a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border: 1px solid #d6ddeb;
+  border-radius: 20px;
+  color: #485975;
+  font-size: 13px;
+  text-decoration: none;
+}
+.support a:hover { background: #fff7ec; border-color: #e6c6a5; color: #734322; }
+.support a:focus-visible { outline: 2px solid #284ab7; outline-offset: 3px; }
